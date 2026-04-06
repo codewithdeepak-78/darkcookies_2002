@@ -7,6 +7,7 @@ const CookieModel = ({ imageUrl }) => {
     const meshRef = useRef();
     const texture = useTexture(imageUrl);
 
+    
     useFrame((state) => {
         if (meshRef.current) {
             meshRef.current.rotation.y += 0.005;
