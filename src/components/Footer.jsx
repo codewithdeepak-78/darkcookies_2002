@@ -1,98 +1,144 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 
+const footerColumns = [
+  {
+    title: 'Shop',
+    items: ['Signature cookies', 'Gift tins', 'Seasonal drops', 'Corporate orders'],
+  },
+  {
+    title: 'Studio',
+    items: ['Our story', 'Ingredients', 'Freshness promise', 'Journal'],
+  },
+  {
+    title: 'Visit',
+    items: ['City bakery', 'Private tastings', 'Events', 'Contact us'],
+  },
+];
+
 const Footer = () => {
-    const containerRef = useRef(null);
-    const { scrollYProgress } = useScroll({
-        target: containerRef,
-        offset: ["start end", "end end"]
-    });
+  const containerRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start end', 'end end'],
+  });
 
-    // Parallax effect for the large text
-    const y = useTransform(scrollYProgress, [0, 1], [-100, 0]);
-    const opacity = useTransform(scrollYProgress, [0, 0.5], [0, 1]);
+  const titleY = useTransform(scrollYProgress, [0, 1], [60, 0]);
+  const titleOpacity = useTransform(scrollYProgress, [0, 0.8], [0.1, 1]);
 
-    const links = [
-        { title: "Shop", items: ["All Cookies", "Gift Boxes", "Merch", "Corporate"] },
-        { title: "About", items: ["Our Story", "Ingredients", "Sustainability", "Careers"] },
-        { title: "Support", items: ["FAQ", "Shipping", "Returns", "Contact"] },
-        { title: "Social", items: ["Instagram", "TikTok", "Twitter", "Pinterest"] },
-    ];
+  return (
+    <footer
+      ref={containerRef}
+      className="relative mt-20 overflow-hidden rounded-t-[3rem] bg-[#2d1f1a] px-6 pb-10 pt-16 text-cream md:px-8"
+    >
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(237,132,104,0.24),transparent_28%),radial-gradient(circle_at_85%_15%,rgba(154,200,183,0.16),transparent_22%)]" />
 
-    return (
-        <footer
-            ref={containerRef}
-            className="relative bg-[#1a110e] text-cream overflow-hidden pt-32 pb-12 rounded-t-[50px] mt-[-50px] z-30"
-        >
-            {/* Background Grain/Noise */}
-            <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10 pointer-events-none mix-blend-overlay"></div>
+      <div className="relative mx-auto max-w-7xl">
+        <div className="grid gap-10 border-b border-white/8 pb-12 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="max-w-2xl">
+            <span className="eyebrow border-white/10 bg-white/5 text-cream/80">
+              Join the tasting list
+            </span>
+            <h2 className="mt-6 font-serif text-5xl leading-[0.92] md:text-7xl">
+              Soft launch notes, fresh drops, and first-bite access.
+            </h2>
+            <p className="mt-5 max-w-xl text-sm leading-7 text-cream/60 md:text-base">
+              Dark Cookies is part bakery, part design studio, part ritual. We send the
+              good stuff only when there is something worth opening.
+            </p>
+          </div>
 
-            <div className="max-w-7xl mx-auto px-6 relative z-10">
+          <div className="dark-panel rounded-[2rem] p-6 md:p-8">
+            <div className="text-[11px] uppercase tracking-[0.28em] text-cream/45">
+              Newsletter
+            </div>
+            <div className="mt-5 flex flex-col gap-4 sm:flex-row">
+              <input
+                type="email"
+                placeholder="you@example.com"
+                className="min-w-0 flex-1 rounded-full border border-white/10 bg-white/6 px-5 py-4 text-cream placeholder:text-cream/25 focus:border-caramel focus:outline-none"
+              />
+              <button className="rounded-full bg-caramel px-6 py-4 font-semibold text-cream">
+                Subscribe
+              </button>
+            </div>
+            <p className="mt-4 text-xs leading-6 text-cream/45">
+              Freshness emails only. No spam, no chaos, no endless promotions.
+            </p>
+          </div>
+        </div>
 
-                {/* Top Section: Links & CTA */}
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-16 mb-32 border-b border-white/5 pb-16">
-
-                    {/* Brand CTA */}
-                    <div className="md:col-span-5 flex flex-col justify-between">
-                        <div>
-                            <div className="w-12 h-12 rounded-full bg-caramel mb-8 flex items-center justify-center text-chocolate font-serif font-bold text-xl">C</div>
-                            <h3 className="text-4xl font-serif leading-tight mb-6 text-transparent bg-clip-text bg-gradient-to-br from-cream to-white/60">
-                                Freshly baked happiness,<br />delivered to your door.
-                            </h3>
-                        </div>
-
-                        <div className="relative group">
-                            <input
-                                type="email"
-                                placeholder="Enter your email"
-                                className="w-full bg-transparent border-b border-white/20 py-4 text-xl placeholder-white/20 focus:outline-none focus:border-caramel transition-colors"
-                            />
-                            <button className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 bg-caramel rounded-full flex items-center justify-center text-chocolate opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all duration-300">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14m-7-7l7 7-7 7" /></svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Navigation Links */}
-                    <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-8">
-                        {links.map((column, idx) => (
-                            <div key={idx}>
-                                <h4 className="text-caramel uppercase tracking-widest text-xs font-bold mb-6">{column.title}</h4>
-                                <ul className="space-y-4">
-                                    {column.items.map((item) => (
-                                        <li key={item}>
-                                            <a href="#" className="text-white/60 hover:text-white transition-colors text-sm hover:translate-x-1 inline-block duration-300">
-                                                {item}
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        ))}
-                    </div>
+        <div className="grid gap-12 py-12 lg:grid-cols-[1.1fr_0.9fr]">
+          <div>
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-caramel font-black text-cream">
+                C
+              </div>
+              <div>
+                <div className="font-serif text-4xl leading-none">Dark Cookies</div>
+                <div className="text-[11px] uppercase tracking-[0.28em] text-cream/45">
+                  Designed to be devoured
                 </div>
-
-                {/* Bottom Section: Big Text */}
-                <div className="relative overflow-hidden">
-                    <motion.h1
-                        style={{ y, opacity }}
-                        className="text-[13vw] font-serif font-bold leading-none text-center tracking-tighter text-white/5 whitespace-nowrap select-none pointer-events-none"
-                    >
-                        CORAL COOKIES
-                    </motion.h1>
-
-                    <div className="relative mt-12 md:mt-0 md:absolute md:bottom-4 left-0 right-0 flex flex-col md:flex-row justify-between items-center md:items-end text-xs text-white/20 uppercase tracking-widest font-mono gap-4 md:gap-0 z-20">
-                        <span>© 2026 Edition</span>
-                        <span className="text-caramel text-lg md:text-2xl font-serif capitalize tracking-normal text-center">Designed & Baked with Rishi ❤</span>
-                        <span>Privacy • Terms</span>
-                    </div>
-                </div>
+              </div>
             </div>
 
-            {/* Decorative Glow */}
-            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-[300px] bg-gradient-to-t from-caramel/10 to-transparent pointer-events-none blur-3xl"></div>
-        </footer>
-    );
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
+              {[
+                ['Studio Hours', 'Mon - Sat / 8am - 7pm'],
+                ['Phone', '+44 20 7946 0123'],
+                ['Email', 'hello@darkcookies.com'],
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-[1.5rem] border border-white/8 bg-white/5 p-4">
+                  <div className="text-[10px] uppercase tracking-[0.24em] text-cream/40">
+                    {label}
+                  </div>
+                  <div className="mt-2 text-sm font-medium text-cream/80">{value}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-8 sm:grid-cols-3">
+            {footerColumns.map((column) => (
+              <div key={column.title}>
+                <h3 className="text-[11px] uppercase tracking-[0.28em] text-caramel">
+                  {column.title}
+                </h3>
+                <div className="mt-5 space-y-3 text-sm text-cream/65">
+                  {column.items.map((item) => (
+                    <a
+                      key={item}
+                      href="#"
+                      className="block transition-colors hover:text-cream"
+                    >
+                      {item}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative overflow-hidden border-t border-white/8 pt-10">
+          <motion.h2
+            style={{ y: titleY, opacity: titleOpacity }}
+            className="font-serif text-[20vw] leading-none tracking-[-0.08em] text-white/6"
+          >
+            CORAL
+          </motion.h2>
+
+          <div className="relative -mt-2 flex flex-col gap-4 text-[11px] uppercase tracking-[0.24em] text-cream/42 md:-mt-8 md:flex-row md:items-end md:justify-between">
+            <span>© 2026 Dark Cookies</span>
+            <span className="font-serif text-2xl normal-case tracking-normal text-caramel">
+              Baked slowly, shipped beautifully.
+            </span>
+            <span>Privacy / Terms</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
 };
 
 export default Footer;

@@ -1,289 +1,308 @@
-import React, { useRef } from 'react';
-import { motion, useScroll, useTransform, useSpring, useInView } from 'framer-motion';
-import { Sparkles, Heart, Leaf, Cookie as CookieIcon, ArrowRight } from 'lucide-react';
+import React from 'react';
+import { motion } from 'framer-motion';
+import { Heart, Leaf, Sparkles, Star } from 'lucide-react';
 import Footer from '../components/Footer';
+import MagneticButton from '../components/MagneticButton';
+import { usePageTransition } from '../context/TransitionContext';
 
-const SectionTitle = ({ children, subtitle }) => (
-    <div className="mb-16">
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="flex items-center gap-2 mb-4"
-        >
-            <div className="h-px w-8 bg-caramel" />
-            <span className="text-caramel uppercase tracking-[0.3em] text-xs font-bold">{subtitle}</span>
-        </motion.div>
-        <motion.h2
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="text-5xl md:text-7xl font-serif text-cream"
-        >
-            {children}
-        </motion.h2>
-    </div>
-);
+const principles = [
+  {
+    icon: Leaf,
+    title: 'Thoughtful sourcing',
+    description: 'We build each batch around ingredients that feel rich, honest, and worth slowing down for.',
+  },
+  {
+    icon: Heart,
+    title: 'Small-batch care',
+    description: 'Nothing here is designed like a factory product. The brand and the bake both stay personal.',
+  },
+  {
+    icon: Sparkles,
+    title: 'Atmosphere matters',
+    description: 'From packaging to page transitions, the feeling around the cookie should be memorable too.',
+  },
+];
 
-const FeatureCard = ({ icon: Icon, title, description, index }) => (
-    <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ delay: index * 0.1 }}
-        className="group p-8 rounded-[2rem] bg-white/5 border border-white/5 hover:border-caramel/20 transition-all duration-500 overflow-hidden relative"
-    >
-        <div className="absolute top-0 right-0 w-32 h-32 bg-caramel/5 rounded-full blur-3xl group-hover:bg-caramel/10 transition-colors" />
-        <div className="relative z-10">
-            <div className="w-14 h-14 rounded-2xl bg-caramel/10 flex items-center justify-center text-caramel mb-6 group-hover:scale-110 transition-transform">
-                <Icon size={28} />
-            </div>
-            <h3 className="text-2xl font-serif text-cream mb-4">{title}</h3>
-            <p className="text-cream/60 leading-relaxed">{description}</p>
-        </div>
-    </motion.div>
-);
+const timeline = [
+  ['2024', 'Started as a tiny concept bakery', 'A small experiment in combining strong visual identity with a better tasting box.'],
+  ['2025', 'Built the signature dark range', 'We leaned into darker cocoa profiles, slower pacing, and a more distinct point of view.'],
+  ['Now', 'Refining the studio experience', 'Dark Cookies is becoming a boutique bakery brand with clearer storytelling and calmer design.'],
+];
+
+const team = [
+  {
+    name: 'Midnight Noir',
+    role: 'Dark chocolate',
+    image: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?q=80&w=1600&auto=format&fit=crop',
+  },
+  {
+    name: 'Caramel Crumble',
+    role: 'Butter caramel',
+    image: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?q=80&w=1600&auto=format&fit=crop',
+  },
+  {
+    name: 'Golden Crunch',
+    role: 'Signature bake',
+    image: 'https://images.unsplash.com/photo-1519864600265-abb23847ef2c?q=80&w=1600&auto=format&fit=crop',
+  },
+];
 
 const About = () => {
-    const containerRef = useRef(null);
-    const { scrollYProgress } = useScroll({
-        target: containerRef,
-        offset: ["start start", "end end"]
-    });
+  const { switchPage } = usePageTransition();
 
-    const heroScale = useTransform(scrollYProgress, [0, 0.2], [1, 0.8]);
-    const heroOpacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
-    const textY = useTransform(scrollYProgress, [0, 0.2], [0, 100]);
+  return (
+    <div className="px-6 pt-32 md:px-8">
+      <div className="relative overflow-hidden rounded-[3rem] bg-[#181211] text-cream shadow-[0_30px_90px_rgba(24,18,17,0.22)]">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_16%_18%,rgba(240,163,131,0.18),transparent_20%),radial-gradient(circle_at_84%_16%,rgba(183,211,203,0.10),transparent_18%),linear-gradient(180deg,rgba(255,255,255,0.02),transparent_30%)]" />
+        <div className="pointer-events-none absolute inset-0 opacity-[0.08] bg-[linear-gradient(rgba(255,255,255,0.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.9)_1px,transparent_1px)] bg-[size:48px_48px]" />
 
-    return (
-        <div ref={containerRef} className="bg-chocolate min-h-screen">
-            {/* HERO SECTION */}
-            <section className="relative h-screen flex items-center justify-center overflow-hidden isolate">
-                <motion.div
-                    style={{ scale: heroScale, opacity: heroOpacity }}
-                    className="absolute inset-0 z-0"
-                >
-                    <div className="absolute inset-0 bg-gradient-to-b from-chocolate/20 via-chocolate/40 to-chocolate z-10" />
-                    <img
-                        src="https://images.unsplash.com/photo-1558961776-6f4bb63733a7?q=80&w=2565&auto=format&fit=crop"
-                        alt="Artisan kitchen"
-                        className="w-full h-full object-cover scale-110"
-                    />
-                </motion.div>
+        <section className="relative mx-auto grid max-w-7xl gap-10 px-6 pb-14 pt-8 md:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">
+          <div>
+            <span className="inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/5 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-cream/72">
+              <span className="h-2 w-2 rounded-full bg-caramel shadow-[0_0_0_6px_rgba(240,163,131,0.12)]" />
+              About Dark Cookies
+            </span>
 
-                <div className="container mx-auto px-6 relative z-20 text-center">
-                    <motion.div
-                        style={{ y: textY }}
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 1, ease: "easeOut" }}
-                    >
-                        <motion.div
-                            initial={{ scale: 0.9, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            transition={{ delay: 0.2 }}
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-md mb-8"
-                        >
-                            <Sparkles size={14} className="text-caramel" />
-                            <span className="text-xs uppercase tracking-[0.2em] text-cream/80">Est. 2024</span>
-                        </motion.div>
+            <h1 className="mt-8 font-serif text-[4rem] leading-[0.84] tracking-[-0.05em] text-cream md:text-[7rem]">
+              The story behind
+              <span className="block text-[#b7d3cb] italic">the darker crumb.</span>
+            </h1>
 
-                        <h1 className="text-7xl md:text-[10rem] font-serif font-bold text-cream leading-[0.8] tracking-tighter mb-8">
-                            Our <br />
-                            <span className="italic text-caramel">Sweet</span> Story
-                        </h1>
+            <p className="mt-6 max-w-2xl text-base leading-8 text-cream/62 md:text-lg">
+              This page now leans into a moodier, late-night bakery theme: deeper tones,
+              softer highlights, and a more cinematic presentation of the brand story.
+            </p>
 
-                        <p className="text-xl md:text-2xl text-cream/70 max-w-2xl mx-auto font-light leading-relaxed">
-                            Crafting digital moments and physical delights, one crumb at a time.
-                        </p>
-                    </motion.div>
+            <div className="mt-10 flex flex-col gap-4 sm:flex-row">
+              <MagneticButton
+                onClick={() => switchPage('/shop')}
+                className="inline-flex w-full items-center justify-center rounded-full bg-caramel px-6 py-4 font-semibold text-cream shadow-[0_18px_40px_rgba(216,102,83,0.24)] sm:w-auto"
+              >
+                Explore the menu
+              </MagneticButton>
+              <MagneticButton
+                onClick={() => switchPage('/contact')}
+                className="inline-flex w-full items-center justify-center rounded-full border border-white/12 bg-white/6 px-6 py-4 font-semibold text-cream sm:w-auto"
+              >
+                Work with us
+              </MagneticButton>
+            </div>
+          </div>
+
+          <div className="grid gap-5">
+            <div className="rounded-[2.4rem] border border-white/8 bg-white/5 p-6 backdrop-blur-xl md:p-8">
+              <div className="text-[11px] uppercase tracking-[0.28em] text-cream/42">
+                Studio note
+              </div>
+              <h2 className="mt-4 font-serif text-5xl leading-none text-cream md:text-6xl">
+                Built for appetite and atmosphere.
+              </h2>
+              <p className="mt-5 text-sm leading-7 text-cream/58">
+                Dark Cookies treats flavor, packaging, and interface as one system. The
+                intention is simple: the brand should feel as rich as the bite.
+              </p>
+            </div>
+
+            <div className="grid gap-5 md:grid-cols-[1.1fr_0.9fr]">
+              <div className="rounded-[2rem] border border-[#b7d3cb]/12 bg-[#b7d3cb]/10 p-6 text-cream">
+                <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.24em] text-[#b7d3cb]">
+                  <Star size={14} />
+                  House standard
                 </div>
+                <div className="mt-3 font-serif text-4xl leading-none">Never generic.</div>
+                <p className="mt-4 text-sm leading-7 text-cream/62">
+                  If it feels too safe, too flat, or too expected, we keep refining.
+                </p>
+              </div>
 
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 1, duration: 1 }}
-                    className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4"
-                >
-                    <span className="text-[10px] uppercase tracking-[0.3em] text-cream/30">Scroll to Explore</span>
-                    <div className="w-px h-12 bg-gradient-to-b from-caramel to-transparent" />
-                </motion.div>
-            </section>
-
-            {/* THE MANIFESTO */}
-            <section className="py-32 md:py-64 container mx-auto px-6">
-                <div className="max-w-5xl">
-                    <SectionTitle subtitle="Philosophy">The Manifesto</SectionTitle>
-                    <div className="space-y-12">
-                        {[
-                            "We believe that a cookie is more than just flour and sugar.",
-                            "It's a memory of childhood, a moment of solace,",
-                            "and a universal language of love. Our mission is to",
-                            "blend traditional craftsmanship with modern innovation."
-                        ].map((text, i) => (
-                            <motion.p
-                                key={i}
-                                initial={{ opacity: 0, x: -20 }}
-                                whileInView={{ opacity: 1, x: 0 }}
-                                viewport={{ once: true, margin: "-100px" }}
-                                transition={{ delay: i * 0.1, duration: 0.8 }}
-                                className="text-3xl md:text-6xl font-serif text-cream leading-tight"
-                            >
-                                {text}
-                            </motion.p>
-                        ))}
-                    </div>
+              <div className="rounded-[2rem] bg-[#f0a383] p-6 text-[#221816] shadow-[0_18px_48px_rgba(240,163,131,0.16)]">
+                <div className="text-[11px] uppercase tracking-[0.24em] text-[#221816]/55">
+                  Core belief
                 </div>
-            </section>
+                <p className="mt-3 font-serif text-3xl leading-tight">
+                  Warmth matters more than polish.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
 
-            {/* PROCESS SECTION */}
-            <section className="py-32 bg-[#1a110e] rounded-[50px] relative z-20">
-                <div className="container mx-auto px-6">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
-                        <div>
-                            <SectionTitle subtitle="Process">From Grain to Gold</SectionTitle>
-                            <p className="text-cream/60 text-lg mb-12 max-w-lg leading-relaxed">
-                                Every batch is a labor of love. We source the finest ingredients from local farmers and global artisans to ensure every bite is perfection.
-                            </p>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                <FeatureCard
-                                    index={0}
-                                    icon={Leaf}
-                                    title="Organic Only"
-                                    description="100% grass-fed butter and organic unbleached flour."
-                                />
-                                <FeatureCard
-                                    index={1}
-                                    icon={Heart}
-                                    title="Small Batches"
-                                    description="Never mass-produced. Always hand-shaped and slow-baked."
-                                />
-                                <FeatureCard
-                                    index={2}
-                                    icon={Sparkles}
-                                    title="Secret Spices"
-                                    description="Infused with our signature blend of aromatic vanillas."
-                                />
-                                <FeatureCard
-                                    index={3}
-                                    icon={CookieIcon}
-                                    title="Freshness First"
-                                    description="Baked within hours of delivery for that perfect crunch."
-                                />
-                            </div>
-                        </div>
+        <section className="relative left-1/2 w-screen -translate-x-1/2 border-y border-white/8 bg-[#120d0c] py-5 text-cream">
+          <motion.div
+            animate={{ x: '-50%' }}
+            transition={{ duration: 26, repeat: Infinity, ease: 'linear' }}
+            className="flex w-max gap-12 whitespace-nowrap font-mono text-sm uppercase tracking-[0.34em]"
+          >
+            {Array.from({ length: 16 }, (_, index) => (
+              <span key={index}>dark cookies • after-hours bakery • cocoa studio •</span>
+            ))}
+          </motion.div>
+        </section>
 
-                        <div className="relative h-[600px] md:h-[800px] rounded-[3rem] overflow-hidden group">
-                            <motion.div
-                                initial={{ scale: 1.2 }}
-                                whileInView={{ scale: 1 }}
-                                transition={{ duration: 1.5 }}
-                                className="h-full w-full"
-                            >
-                                <img
-                                    src="https://images.unsplash.com/photo-1495147466023-ac5c588e2e94?q=80&w=2574&auto=format&fit=crop"
-                                    alt="Cookie process"
-                                    className="w-full h-full object-cover"
-                                />
-                            </motion.div>
-                            <div className="absolute inset-0 bg-gradient-to-t from-chocolate/80 to-transparent" />
-                            <div className="absolute bottom-10 left-10 right-10 p-10 backdrop-blur-xl bg-white/5 border border-white/10 rounded-3xl translate-y-20 group-hover:translate-y-0 transition-transform duration-500">
-                                <p className="text-cream font-serif text-2xl mb-2">"The crunch is the voice of the cookie."</p>
-                                <p className="text-caramel uppercase tracking-widest text-xs font-bold">— Head Baker, Theo Crumb</p>
-                            </div>
-                        </div>
-                    </div>
+        <section className="relative mx-auto max-w-7xl px-6 py-16 md:px-8">
+          <div className="grid gap-8 lg:grid-cols-[0.98fr_1.02fr] lg:items-center">
+            <div>
+              <div className="text-[11px] uppercase tracking-[0.28em] text-cream/42">
+                Our manifesto
+              </div>
+              <h2 className="mt-4 font-serif text-5xl leading-[0.92] md:text-6xl">
+                Comfort should feel deep,
+                <span className="block text-caramel italic">not disposable.</span>
+              </h2>
+            </div>
+
+            <div className="space-y-5 rounded-[2.2rem] border border-white/8 bg-white/4 p-6 text-base leading-8 text-cream/62 backdrop-blur-md md:p-8">
+              <p>
+                We believe a cookie can carry memory, mood, and identity all at once. That is
+                why the tone of the brand matters just as much as the recipe.
+              </p>
+              <p>
+                Dark Cookies is meant to feel intimate, rich, and a little cinematic. The
+                visuals should pull you in the same way the first bite does.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="relative mx-auto grid max-w-7xl gap-6 px-6 pb-6 md:px-8 lg:grid-cols-3">
+          {principles.map((item, index) => (
+            <motion.div
+              key={item.title}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-80px' }}
+              transition={{ delay: index * 0.08 }}
+              className="rounded-[2rem] border border-white/8 bg-white/5 p-6 backdrop-blur-md"
+            >
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-caramel/12 text-caramel">
+                <item.icon size={18} />
+              </div>
+              <h3 className="mt-5 font-serif text-4xl leading-none text-cream">{item.title}</h3>
+              <p className="mt-4 text-sm leading-7 text-cream/58">{item.description}</p>
+            </motion.div>
+          ))}
+        </section>
+
+        <section className="relative mx-auto grid max-w-7xl gap-8 px-6 py-10 md:px-8 lg:grid-cols-[0.92fr_1.08fr]">
+          <div className="rounded-[2.5rem] border border-white/8 bg-[#120d0c] p-8 md:p-10">
+            <div className="text-[11px] uppercase tracking-[0.28em] text-caramel/75">
+              Timeline
+            </div>
+            <h2 className="mt-4 font-serif text-5xl leading-none md:text-6xl">
+              How the studio sharpened its point of view.
+            </h2>
+
+            <div className="mt-8 space-y-6">
+              {timeline.map(([year, title, copy]) => (
+                <div key={year} className="border-t border-white/8 pt-6 first:border-t-0 first:pt-0">
+                  <div className="text-[11px] uppercase tracking-[0.28em] text-[#b7d3cb]">{year}</div>
+                  <h3 className="mt-3 font-serif text-4xl leading-none">{title}</h3>
+                  <p className="mt-3 text-sm leading-7 text-cream/58">{copy}</p>
                 </div>
-            </section>
+              ))}
+            </div>
+          </div>
 
-            {/* THE CRAFTSMEN */}
-            <section className="py-32 md:py-64 container mx-auto px-6 overflow-hidden">
-                <div className="flex flex-col md:flex-row justify-between items-end mb-24 gap-8">
-                    <SectionTitle subtitle="Team">The Cookie Architects</SectionTitle>
-                    <motion.button
-                        whileHover={{ gap: "1.5rem" }}
-                        className="flex items-center gap-4 bg-caramel text-chocolate px-8 py-4 rounded-full font-bold transition-all"
-                    >
-                        Meet the Full Team <ArrowRight size={20} />
-                    </motion.button>
+          <div className="overflow-hidden rounded-[2.5rem] border border-white/8 bg-[#120d0c]">
+            <div className="relative h-full min-h-[460px]">
+              <img
+                src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?q=80&w=2400&auto=format&fit=crop"
+                alt="Dark Cookies kitchen"
+                className="h-full w-full object-cover opacity-88"
+              />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,12,11,0.10),rgba(17,12,11,0.78))]" />
+              <div className="absolute left-0 right-0 top-0 h-28 bg-gradient-to-b from-black/20 to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
+                <div className="rounded-[2rem] border border-white/10 bg-black/24 p-6 backdrop-blur-md">
+                  <div className="text-[11px] uppercase tracking-[0.28em] text-caramel/75">
+                    Kitchen philosophy
+                  </div>
+                  <p className="mt-4 font-serif text-3xl leading-tight text-cream">
+                    “The mood of the brand should match the depth of the bake.”
+                  </p>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    {[
-                        {
-                            name: "Sofia Valenti",
-                            role: "Master Chocolatier",
-                            img: "https://images.unsplash.com/photo-1595273670150-db0a3d39074f?q=80&w=2609&auto=format&fit=crop"
-                        },
-                        {
-                            name: "Marcus Thorne",
-                            role: "Dough Scientist",
-                            img: "https://images.unsplash.com/photo-1583394838336-acd977736f90?q=80&w=2568&auto=format&fit=crop"
-                        },
-                        {
-                            name: "Elena Bloom",
-                            role: "Flavor Designer",
-                            img: "https://images.unsplash.com/photo-1590577976322-3d2d6e213005?q=80&w=2533&auto=format&fit=crop"
-                        }
-                    ].map((person, i) => (
-                        <motion.div
-                            key={i}
-                            initial={{ opacity: 0, y: 50 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: i * 0.2 }}
-                            className="group relative"
-                        >
-                            <div className="relative h-[500px] rounded-[2.5rem] overflow-hidden mb-6">
-                                <img
-                                    src={person.img}
-                                    alt={person.name}
-                                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-700 ease-out"
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-chocolate via-transparent to-transparent opacity-60" />
-                            </div>
-                            <h4 className="text-3xl font-serif text-cream mb-1">{person.name}</h4>
-                            <p className="text-caramel uppercase tracking-widest text-xs font-bold">{person.role}</p>
-                        </motion.div>
-                    ))}
+        <section className="relative mx-auto max-w-7xl px-6 py-10 md:px-8">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div>
+              <div className="text-[11px] uppercase tracking-[0.28em] text-cream/42">
+                Signature cookies
+              </div>
+              <h2 className="mt-3 font-serif text-5xl leading-none md:text-6xl">
+                Three bakes that define the house.
+              </h2>
+            </div>
+            <p className="max-w-md text-sm leading-7 text-cream/58">
+              Swapped the old portrait-style visuals for cookie imagery so this section feels
+              closer to the actual bakery brand.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {team.map((person, index) => (
+              <motion.div
+                key={person.name}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-80px' }}
+                transition={{ delay: index * 0.08 }}
+                className="overflow-hidden rounded-[2rem] border border-white/8 bg-white/5 backdrop-blur-md"
+              >
+                <div className="h-[360px] overflow-hidden">
+                  <img
+                    src={person.image}
+                    alt={person.name}
+                    className="h-full w-full object-cover grayscale transition-all duration-700 hover:scale-105 hover:grayscale-0"
+                  />
                 </div>
-            </section>
-
-            {/* CALL TO ACTION */}
-            <section className="py-32 container mx-auto px-6">
-                <div className="relative rounded-[4rem] bg-gradient-to-br from-caramel to-chocolate-light p-12 md:p-24 overflow-hidden text-center isolate">
-                    <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 pointer-events-none mix-blend-overlay"></div>
-
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        viewport={{ once: true }}
-                        className="relative z-10"
-                    >
-                        <h2 className="text-5xl md:text-8xl font-serif text-chocolate leading-tight mb-8">
-                            Ready to take <br />
-                            <span className="italic">the first bite?</span>
-                        </h2>
-                        <motion.button
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            className="bg-chocolate text-cream px-12 py-6 rounded-full font-bold text-xl shadow-2xl hover:bg-[#1a110e] transition-colors"
-                        >
-                            Order Your Batch
-                        </motion.button>
-                    </motion.div>
-
-                    {/* Decorative elements */}
-                    <div className="absolute top-0 left-0 w-64 h-64 bg-white/20 rounded-full blur-[100px] -translate-x-1/2 -translate-y-1/2" />
-                    <div className="absolute bottom-0 right-0 w-96 h-96 bg-chocolate/10 rounded-full blur-[120px] translate-x-1/3 translate-y-1/3" />
+                <div className="p-6">
+                  <h3 className="font-serif text-4xl leading-none text-cream">{person.name}</h3>
+                  <p className="mt-3 text-[11px] uppercase tracking-[0.24em] text-[#b7d3cb]">
+                    {person.role}
+                  </p>
                 </div>
-            </section>
+              </motion.div>
+            ))}
+          </div>
+        </section>
 
-            <Footer />
-        </div>
-    );
+        <section className="relative mx-auto max-w-7xl px-6 pb-14 pt-6 text-center md:px-8">
+          <div className="rounded-[2.8rem] border border-white/8 bg-[linear-gradient(135deg,#1f1614,#32211c)] p-8 md:p-12">
+            <div className="text-[11px] uppercase tracking-[0.28em] text-caramel/75">
+              Next step
+            </div>
+            <h2 className="mt-4 font-serif text-5xl leading-[0.94] md:text-7xl">
+              Ready to taste the point of view?
+            </h2>
+            <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-cream/58 md:text-base">
+              The story lands best when it ends with a box in your hands.
+            </p>
+
+            <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
+              <MagneticButton
+                onClick={() => switchPage('/shop')}
+                className="inline-flex w-full items-center justify-center rounded-full bg-caramel px-6 py-4 font-semibold text-cream shadow-[0_18px_40px_rgba(216,102,83,0.24)] sm:w-auto"
+              >
+                Shop Dark Cookies
+              </MagneticButton>
+              <MagneticButton
+                onClick={() => switchPage('/contact')}
+                className="inline-flex w-full items-center justify-center rounded-full border border-white/12 bg-white/6 px-6 py-4 font-semibold text-cream sm:w-auto"
+              >
+                Start a collaboration
+              </MagneticButton>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <Footer />
+    </div>
+  );
 };
 
 export default About;
-

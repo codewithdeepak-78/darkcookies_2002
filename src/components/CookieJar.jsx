@@ -1,154 +1,65 @@
-import React, { useEffect, useRef, useState } from 'react';
-import Matter from 'matter-js';
+import React from 'react';
 import { motion } from 'framer-motion';
 
-const COOKIE_IMAGE_URL = "https://www.pngall.com/wp-content/uploads/2016/07/Cookie-Download-PNG.png";
+const COOKIE_IMAGE_URL = 'https://www.pngall.com/wp-content/uploads/2016/07/Cookie-Download-PNG.png';
 
-const GlassJar = () => {
-    const sceneRef = useRef(null);
-    const engineRef = useRef(null);
-    const [cookies, setCookies] = useState([]);
+const floatingCookies = [
+    { id: 1, size: 220, top: '8%', left: '10%', rotate: -12, delay: 0 },
+    { id: 2, size: 180, top: '18%', right: '12%', rotate: 10, delay: 0.15 },
+    { id: 3, size: 210, bottom: '12%', left: '16%', rotate: 8, delay: 0.3 },
+    { id: 4, size: 170, bottom: '18%', right: '18%', rotate: -10, delay: 0.45 },
+];
 
-    // Config
-    const cookieCount = 15; // Increased number of cookies
-
-    useEffect(() => {
-        // Module aliases
-        const Engine = Matter.Engine,
-            World = Matter.World,
-            Bodies = Matter.Bodies,
-            Mouse = Matter.Mouse,
-            MouseConstraint = Matter.MouseConstraint,
-            Runner = Matter.Runner;
-
-        // Create engine
-        const engine = Engine.create();
-        engineRef.current = engine;
-        const world = engine.world;
-
-        const width = sceneRef.current.clientWidth;
-        const height = sceneRef.current.clientHeight;
-
-        // Create Jar Boundaries (Invisible Static Bodies)
-        // Walls kept just off screen or forming a "jar" area
-        const ground = Bodies.rectangle(width / 2, height + 50, width, 100, { isStatic: true, render: { visible: false } });
-        const leftWall = Bodies.rectangle(-50, height / 2, 100, height * 2, { isStatic: true, render: { visible: false } });
-        const rightWall = Bodies.rectangle(width + 50, height / 2, 100, height * 2, { isStatic: true, render: { visible: false } });
-
-        // Add walls
-        World.add(world, [ground, leftWall, rightWall]);
-
-        // Add Cookies
-        const initialCookies = [];
-        const cookieBodies = [];
-        // Fixed radius for the Bodies.circle to match the image size
-        const radius = 100;
-
-        for (let i = 0; i < cookieCount; i++) {
-            const x = Math.random() * (width - 100) + 50;
-            const y = Math.random() * -500 - 50; // Start above screen to fall in
-
-            const body = Bodies.circle(x, y, radius, {
-                restitution: 0.5,
-                friction: 0.1,
-                density: 0.04,
-                angle: Math.random() * Math.PI * 2
-            });
-
-            initialCookies.push({
-                id: i,
-                body,
-                radius
-            });
-            cookieBodies.push(body);
-        }
-
-        setCookies(initialCookies);
-        World.add(world, cookieBodies);
-
-        // Add Mouse Interaction
-        const mouse = Mouse.create(sceneRef.current);
-        const mouseConstraint = MouseConstraint.create(engine, {
-            mouse: mouse,
-            constraint: {
-                stiffness: 0.2,
-                render: { visible: false }
-            }
-        });
-
-        // Remove wheel event capture to allow page scrolling
-        mouse.element.removeEventListener("mousewheel", mouse.mousewheel);
-        mouse.element.removeEventListener("DOMMouseScroll", mouse.mousewheel);
-
-        World.add(world, mouseConstraint);
-
-        // Run the engine
-        const runner = Runner.create();
-        Runner.run(runner, engine);
-
-        // Render Loop for DOM Updates
-        let animationFrameId;
-        const updateDOM = () => {
-            // We can access the cookies state from closure if we are careful, or ref.
-            // But simpler is to use the cookieBodies array we created locally for the loop reference?
-            // Actually, `initialCookies` contains body references.
-            initialCookies.forEach(cookie => {
-                const element = document.getElementById(`cookie-${cookie.id}`);
-                if (element && cookie.body) {
-                    const { x, y } = cookie.body.position;
-                    const rotation = cookie.body.angle;
-                    // Apply physics transforms to DOM nodes
-                    element.style.transform = `translate(${x - cookie.radius}px, ${y - cookie.radius}px) rotate(${rotation}rad)`;
-                }
-            });
-            animationFrameId = requestAnimationFrame(updateDOM);
-        };
-        updateDOM();
-
-        // Cleanup
-        return () => {
-            Runner.stop(runner);
-            World.clear(world);
-            Engine.clear(engine);
-            cancelAnimationFrame(animationFrameId);
-        };
-    }, []);
-
+const CookieJar = () => {
     return (
-        <section className="min-h-[100vh] relative py-20 flex items-center justify-center overflow-hidden">
-            {/* The Physics Container */}
-            <div
-                ref={sceneRef}
-                className="relative w-full max-w-[800px] h-[600px] mx-auto select-none touch-none"
-                style={{ cursor: 'grab' }}
-            >
+        <section className="relative flex min-h-[680px] items-center justify-center overflow-hidden py-10 md:min-h-[760px]">
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(237,132,104,0.20),transparent_24%),radial-gradient(circle_at_30%_82%,rgba(154,200,183,0.12),transparent_18%)]" />
 
+            <div className="relative h-[540px] w-full max-w-[760px]">
+                <div className="absolute left-1/2 top-1/2 h-[430px] w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-[46%_46%_20%_20%/34%_34%_14%_14%] border border-white/18 bg-white/8 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_30px_60px_rgba(0,0,0,0.24)] backdrop-blur-md" />
+                <div className="absolute left-1/2 top-[14%] h-16 w-40 -translate-x-1/2 rounded-full border border-white/20 bg-white/10 backdrop-blur-md" />
+                <div className="absolute left-1/2 top-[18%] h-4 w-52 -translate-x-1/2 rounded-full bg-white/10 blur-sm" />
+                <div className="absolute left-1/2 top-[58%] h-32 w-60 -translate-x-1/2 rounded-full bg-caramel/10 blur-3xl" />
 
-                {/* DOM Elements mapped to Physics Bodies */}
-                {cookies.map((cookie) => (
-                    <img
+                {floatingCookies.map((cookie) => (
+                    <motion.img
                         key={cookie.id}
-                        id={`cookie-${cookie.id}`}
                         src={COOKIE_IMAGE_URL}
                         alt="Cookie"
-                        className="absolute top-0 left-0 w-auto h-auto select-none pointer-events-auto"
-                        style={{
-                            width: `${cookie.radius * 2}px`,
-                            height: `${cookie.radius * 2}px`,
-                            willChange: 'transform',
-                            filter: 'drop-shadow(0 10px 15px rgba(0,0,0,0.5))'
+                        initial={{ opacity: 0, y: 24, rotate: cookie.rotate }}
+                        whileInView={{ opacity: 1, y: 0, rotate: cookie.rotate }}
+                        animate={{ y: [0, -12, 0], rotate: [cookie.rotate, cookie.rotate + 2, cookie.rotate] }}
+                        transition={{
+                            opacity: { duration: 0.45, delay: cookie.delay },
+                            y: { duration: 5 + cookie.id, repeat: Infinity, ease: 'easeInOut' },
+                            rotate: { duration: 6 + cookie.id, repeat: Infinity, ease: 'easeInOut' },
                         }}
-                        draggable={false}
+                        className="absolute object-contain drop-shadow-[0_28px_40px_rgba(0,0,0,0.28)]"
+                        style={{
+                            width: `${cookie.size}px`,
+                            height: `${cookie.size}px`,
+                            top: cookie.top,
+                            right: cookie.right,
+                            bottom: cookie.bottom,
+                            left: cookie.left,
+                        }}
                     />
                 ))}
 
-                {/* Interaction Hint */}
-                <div className="absolute top-0 left-0 w-full text-center pointer-events-none opacity-50 text-cream/60">
-                    <p className="text-sm uppercase tracking-widest mt-4">Grab & Throw Me!</p>
+                <div className="absolute bottom-5 left-1/2 w-full max-w-md -translate-x-1/2 px-4">
+                    <div className="rounded-[1.8rem] border border-white/10 bg-black/18 px-5 py-4 text-center text-cream/80 backdrop-blur-md">
+                        <p className="text-[11px] uppercase tracking-[0.28em] text-caramel/80">
+                            Studio display
+                        </p>
+                        <p className="mt-3 text-sm leading-7 text-cream/62">
+                            A lighter, no-physics showcase that keeps the atmosphere without the
+                            extra animation engine.
+                        </p>
+                    </div>
                 </div>
             </div>
         </section>
     );
 };
 
-export default GlassJar;
+export default CookieJar;

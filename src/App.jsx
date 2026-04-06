@@ -7,6 +7,7 @@ import Home from './pages/Home';
 import Shop from './pages/Shop';
 import About from './pages/About';
 import Contact from './pages/Contact';
+import Login from './pages/Login';
 
 import { TransitionProvider } from './context/TransitionContext';
 import { CartProvider } from './context/CartContext';
@@ -23,6 +24,7 @@ function AnimatedRoutes() {
         <Route path="/shop" element={<Shop />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/login" element={<Login />} />
       </Routes>
     </AnimatePresence>
   );
@@ -36,7 +38,7 @@ function AppContent() {
       <TransitionProvider>
         <div ref={appContainerRef} className="app-container relative min-h-screen w-full">
           <CustomCursor />
-          <div className="min-h-screen bg-chocolate text-cream font-sans selection:bg-caramel selection:text-chocolate">
+          <div className="page-shell min-h-screen font-sans text-chocolate selection:bg-caramel selection:text-cream">
             <Navbar />
             <main>
               <AnimatedRoutes />

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useRef, useLayoutEffect, useState } from 'react';
+import React, { createContext, useContext, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
@@ -11,31 +11,29 @@ export const TransitionProvider = ({ children }) => {
     const navigate = useNavigate();
     const location = useLocation();
     const overlayRef = useRef(null);
+    const veilRef = useRef(null);
+    const topPanelRef = useRef(null);
+    const bottomPanelRef = useRef(null);
+    const brandRef = useRef(null);
+    const sublineRef = useRef(null);
+    const accentRef = useRef(null);
     const [isAnimating, setIsAnimating] = useState(false);
 
-    const GRID_ROWS = 5;
-    const GRID_COLS = 8; // More columns for wider aspect ratios
-    const totalBlocks = GRID_ROWS * GRID_COLS;
-
-    // Helper to generate deterministic but random-looking blob shapes & flavors
-    const getCookieStyle = (i) => {
-        const radii = [
-            "40% 60% 70% 30% / 40% 50% 60% 50%",
-            "50% 50% 20% 80% / 25% 80% 20% 75%",
-            "70% 30% 50% 50% / 30% 30% 70% 70%",
-            "60% 40% 30% 70% / 60% 30% 70% 40%"
-        ];
-
-        return {
-            borderRadius: radii[i % radii.length],
-        };
+    const resetOverlay = () => {
+        gsap.set(overlayRef.current, { display: 'none', autoAlpha: 0 });
+        gsap.set(veilRef.current, { autoAlpha: 0 });
+        gsap.set(topPanelRef.current, { yPercent: -115 });
+        gsap.set(bottomPanelRef.current, { yPercent: 115 });
+        gsap.set(brandRef.current, { autoAlpha: 0, y: 24, scale: 0.96 });
+        gsap.set(sublineRef.current, { autoAlpha: 0, y: 14 });
+        gsap.set(accentRef.current, { scaleX: 0, transformOrigin: 'left center', autoAlpha: 0.75 });
     };
 
     const switchPage = (to) => {
         if (location.pathname === to || isAnimating) return;
 
         setIsAnimating(true);
-        gsap.set(overlayRef.current, { display: "grid" });
+        gsap.set(overlayRef.current, { display: 'block', autoAlpha: 1 });
 
         const tl = gsap.timeline({
             onComplete: () => {
@@ -43,83 +41,160 @@ export const TransitionProvider = ({ children }) => {
             }
         });
 
-        // ANIMATION IN: Cookies scale up to fill screen
-        tl.to(".cookie-block", {
-            scale: 1.5, // Scale > 1 to ensure overlap/full coverage
-            opacity: 1,
-            duration: 0.6,
-            stagger: {
-                amount: 0.4,
-                grid: [GRID_ROWS, GRID_COLS],
-                from: "center"
+        tl.to(veilRef.current, {
+            autoAlpha: 1,
+            duration: 0.18,
+            ease: 'power2.out',
+        }).to(
+            [topPanelRef.current, bottomPanelRef.current],
+            {
+                yPercent: 0,
+                duration: 0.72,
+                ease: 'power4.inOut',
+                stagger: 0.02,
             },
-            ease: "back.out(1.2)" // Bouncy effect
-        });
+            0,
+        ).to(
+            brandRef.current,
+            {
+                autoAlpha: 1,
+                y: 0,
+                scale: 1,
+                duration: 0.42,
+                ease: 'power3.out',
+            },
+            0.24,
+        ).to(
+            sublineRef.current,
+            {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.34,
+                ease: 'power2.out',
+            },
+            0.32,
+        ).to(
+            accentRef.current,
+            {
+                scaleX: 1,
+                duration: 0.48,
+                ease: 'power3.out',
+            },
+            0.36,
+        );
     };
 
     useGSAP(() => {
-        if (isAnimating) {
-            const tl = gsap.timeline({
-                onComplete: () => {
-                    setIsAnimating(false);
-                    gsap.set(overlayRef.current, { display: "none" });
-                    // Reset blocks for next time
-                    gsap.set(".cookie-block", { scale: 0, opacity: 0 });
-                }
-            });
+        resetOverlay();
+    }, []);
 
-            // ANIMATION OUT: Cookies shrink away
-            tl.to(".cookie-block", {
-                scale: 0,
-                opacity: 0,
-                duration: 0.6,
-                stagger: {
-                    amount: 0.3,
-                    grid: [GRID_ROWS, GRID_COLS],
-                    from: "edges" // Reverse direction for out
-                },
-                ease: "back.in(1.2)",
-                delay: 0.1
-            });
-        }
+    useGSAP(() => {
+        if (!isAnimating) return;
+
+        const tl = gsap.timeline({
+            onComplete: () => {
+                setIsAnimating(false);
+                resetOverlay();
+            }
+        });
+
+        tl.to(brandRef.current, {
+            autoAlpha: 0,
+            y: -18,
+            duration: 0.2,
+            ease: 'power2.in',
+        }).to(
+            sublineRef.current,
+            {
+                autoAlpha: 0,
+                y: -8,
+                duration: 0.16,
+                ease: 'power2.in',
+            },
+            0,
+        ).to(
+            accentRef.current,
+            {
+                autoAlpha: 0,
+                scaleX: 0,
+                transformOrigin: 'right center',
+                duration: 0.2,
+                ease: 'power2.inOut',
+            },
+            0,
+        ).to(
+            topPanelRef.current,
+            {
+                yPercent: -115,
+                duration: 0.74,
+                ease: 'power4.inOut',
+            },
+            0.08,
+        ).to(
+            bottomPanelRef.current,
+            {
+                yPercent: 115,
+                duration: 0.74,
+                ease: 'power4.inOut',
+            },
+            0.08,
+        ).to(
+            veilRef.current,
+            {
+                autoAlpha: 0,
+                duration: 0.2,
+                ease: 'power2.out',
+            },
+            0.52,
+        );
     }, [location.pathname]);
 
     return (
         <TransitionContext.Provider value={{ switchPage, isAnimating }}>
             {children}
 
-            {/* THE COOKIE GRID OVERLAY */}
             <div
                 ref={overlayRef}
-                className="fixed inset-0 z-100 pointer-events-none"
-                style={{
-                    display: 'none', // Initially hidden, toggled by GSAP
-                    gridTemplateColumns: `repeat(${GRID_COLS}, 1fr)`,
-                    gridTemplateRows: `repeat(${GRID_ROWS}, 1fr)`
-                }}
+                className="fixed inset-0 z-[140] hidden pointer-events-none"
             >
-                {[...Array(totalBlocks)].map((_, i) => (
-                    <div
-                        key={i}
-                        className="cookie-block w-full h-full bg-[#2b1b17] relative"
-                        style={{
-                            scale: 0,
-                            opacity: 0,
-                            ...getCookieStyle(i),
-                            transformOrigin: "center center"
-                        }}
-                    >
-                        {/* Optional: Add "Chips" details for texture */}
-                        <div className="absolute top-1/4 left-1/4 w-[10%] h-[10%] bg-black/20 rounded-full" />
-                        <div className="absolute bottom-1/3 right-1/4 w-[15%] h-[15%] bg-black/20 rounded-full" />
-                    </div>
-                ))}
+                <div
+                    ref={veilRef}
+                    className="absolute inset-0 bg-[#2d1f1a]/22 backdrop-blur-sm"
+                />
 
-                {/* Brand loader centered on top of grid */}
-                <div className="fixed inset-0 flex items-center justify-center z-101 pointer-events-none">
-                    <h2 className={`text-caramel font-serif text-5xl transition-opacity duration-300 ${isAnimating ? "opacity-100" : "opacity-0"}`}>
-                        CoralCookies
-                    </h2>
+                <div
+                    ref={topPanelRef}
+                    className="absolute left-0 top-0 h-[52vh] w-full overflow-hidden rounded-b-[3.5rem] bg-[linear-gradient(180deg,#201612_0%,#2d1f1a_70%,#5f3d32_100%)] shadow-[0_22px_60px_rgba(32,22,18,0.26)]"
+                >
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_24%,rgba(255,255,255,0.08),transparent_18%),radial-gradient(circle_at_82%_18%,rgba(237,132,104,0.20),transparent_24%)]" />
+                </div>
+
+                <div
+                    ref={bottomPanelRef}
+                    className="absolute bottom-0 left-0 h-[52vh] w-full overflow-hidden rounded-t-[3.5rem] bg-[linear-gradient(180deg,#3b2721_0%,#2d1f1a_48%,#18100d_100%)] shadow-[0_-22px_60px_rgba(32,22,18,0.26)]"
+                >
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_24%_84%,rgba(154,200,183,0.14),transparent_18%),radial-gradient(circle_at_76%_78%,rgba(255,255,255,0.06),transparent_18%)]" />
+                </div>
+
+                <div className="absolute inset-0 flex items-center justify-center px-6">
+                    <div className="text-center text-cream">
+                        <div
+                            ref={brandRef}
+                            className="font-serif text-[3.2rem] leading-none tracking-tight md:text-[5.5rem]"
+                        >
+                            Dark Cookies
+                        </div>
+                        <div
+                            ref={accentRef}
+                            className="mx-auto mt-4 h-px w-32 bg-gradient-to-r from-transparent via-caramel to-transparent"
+                        />
+                        <div
+                            ref={sublineRef}
+                            className="mt-4 text-[11px] uppercase tracking-[0.38em] text-cream/60"
+                        >
+                            Slow baked pages
+                        </div>
+                    </div>
                 </div>
             </div>
         </TransitionContext.Provider>
